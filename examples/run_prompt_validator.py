@@ -2,10 +2,10 @@
 """
 examples/run_prompt_validator.py
 ─────────────────────────────────
-Six Prompt Sins validator demo.
+Six Prompt Pitfalls validator demo.
 
-Tests three prompts against the six-sin checker:
-  1. A bad prompt (violates most sins)
+Tests three prompts against the six-pitfall checker:
+  1. A bad prompt (violates most pitfalls)
   2. A mediocre prompt (partial violations)
   3. The production PM Research Agent prompt (should pass cleanly)
 """
@@ -44,7 +44,7 @@ PRODUCTION_PROMPT = build_pm_research_agent_prompt()
 
 def main():
     test_cases = [
-        ("BAD PROMPT (all 6 sins expected)", BAD_PROMPT),
+        ("BAD PROMPT (most pitfalls expected)", BAD_PROMPT),
         ("MEDIOCRE PROMPT (partial violations)", MEDIOCRE_PROMPT),
         ("PRODUCTION PROMPT (production agent)", PRODUCTION_PROMPT),
     ]

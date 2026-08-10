@@ -1,17 +1,17 @@
 """
 agents/prompt_validator.py
 ───────────────────────────
-The Six Prompt Sins
+The Six Prompt Pitfalls
 
-Automated checker that scans a system prompt for the six sins that make
+Automated checker that scans a system prompt for the six pitfalls that make
 agents unpredictable:
 
-  Sin 1: Vague identity        — no clear role/scope definition
-  Sin 2: Missing forbidden behaviours — no explicit "never do X" rules
-  Sin 3: Prose instead of steps — unordered narrative process description
-  Sin 4: No escalation conditions — nothing tells agent when to stop
-  Sin 5: Implicit output format — "a good brief" instead of named sections
-  Sin 6: Bloated prompt        — excessive length / redundant instructions
+  Pitfall 1: Vague identity        — no clear role/scope definition
+  Pitfall 2: Missing forbidden behaviours — no explicit "never do X" rules
+  Pitfall 3: Prose instead of steps — unordered narrative process description
+  Pitfall 4: No escalation conditions — nothing tells agent when to stop
+  Pitfall 5: Implicit output format — "a good brief" instead of named sections
+  Pitfall 6: Bloated prompt        — excessive length / redundant instructions
 
 Usage
 -----
@@ -36,7 +36,7 @@ class Sin:
     description: str
 
 
-SINS: list[Sin] = [
+PITFALLS: list[Sin] = [
     Sin(1, "Vague Identity",
         "No clear role or scope definition. Agent can't know what it is or what it's for."),
     Sin(2, "Missing Forbidden Behaviours",
@@ -108,7 +108,7 @@ class ValidationReport:
 
     @property
     def score(self) -> int:
-        """Quality score: 6 = perfect (no sins), 0 = all sins present."""
+        """Quality score: 6 = perfect (no pitfalls), 0 = all pitfalls present."""
         errors = sum(1 for v in self.violations if v.severity == "error")
         warnings = sum(1 for v in self.violations if v.severity == "warning")
         return max(0, 6 - errors - (warnings // 2))
@@ -132,21 +132,21 @@ class ValidationReport:
 
 def validate_prompt(system_prompt: str) -> ValidationReport:
     """
-    Scan a system prompt for the six sins.
+    Scan a system prompt for the six pitfalls.
 
-    Returns a ValidationReport with per-sin findings and an overall score.
+    Returns a ValidationReport with per-pitfall findings and an overall score.
     """
     report = ValidationReport(
         prompt=system_prompt,
         token_estimate=_token_estimate(system_prompt),
     )
 
-    # Sin 1: Vague Identity
+    # Pitfall 1: Vague Identity
     if _IDENTITY_KEYWORDS.search(system_prompt):
-        report.passed.append(SINS[0])
+        report.passed.append(PITFALLS[0])
     else:
         report.violations.append(SinViolation(
-            sin=SINS[0],
+            sin=PITFALLS[0],
             evidence="No identity statement found ('you are', 'your role', etc.)",
             severity="error",
             suggestion=(
@@ -155,13 +155,13 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             ),
         ))
 
-    # Sin 2: Missing Forbidden Behaviours
+    # Pitfall 2: Missing Forbidden Behaviours
     forbidden_matches = _FORBIDDEN_KEYWORDS.findall(system_prompt)
     if len(forbidden_matches) >= 2:
-        report.passed.append(SINS[1])
+        report.passed.append(PITFALLS[1])
     elif len(forbidden_matches) == 1:
         report.violations.append(SinViolation(
-            sin=SINS[1],
+            sin=PITFALLS[1],
             evidence=f"Only {len(forbidden_matches)} prohibition found. "
                      "Most agents need at least 3-5 explicit 'Never do X' rules.",
             severity="warning",
@@ -172,7 +172,7 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
         ))
     else:
         report.violations.append(SinViolation(
-            sin=SINS[1],
+            sin=PITFALLS[1],
             evidence="No explicit prohibitions found in the prompt.",
             severity="error",
             suggestion=(
@@ -181,9 +181,9 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             ),
         ))
 
-    # Sin 3: Prose Instead of Steps
+    # Pitfall 3: Prose Instead of Steps
     if _has_numbered_steps(system_prompt):
-        report.passed.append(SINS[2])
+        report.passed.append(PITFALLS[2])
     else:
         # Check if there's a process section that's narrative
         process_match = re.search(
@@ -196,7 +196,7 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             "No process section found at all."
         )
         report.violations.append(SinViolation(
-            sin=SINS[2],
+            sin=PITFALLS[2],
             evidence=evidence,
             severity="error",
             suggestion=(
@@ -205,12 +205,12 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             ),
         ))
 
-    # Sin 4: No Escalation Conditions
+    # Pitfall 4: No Escalation Conditions
     if _ESCALATION_KEYWORDS.search(system_prompt):
-        report.passed.append(SINS[3])
+        report.passed.append(PITFALLS[3])
     else:
         report.violations.append(SinViolation(
-            sin=SINS[3],
+            sin=PITFALLS[3],
             evidence="No escalation or stop conditions found.",
             severity="error",
             suggestion=(
@@ -219,16 +219,16 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             ),
         ))
 
-    # Sin 5: Implicit Output Format
+    # Pitfall 5: Implicit Output Format
     has_format = _OUTPUT_FORMAT_KEYWORDS.search(system_prompt)
     has_sections = _section_count(system_prompt) >= 2 or bool(
         re.search(r"(executive summary|section \d|required sections)", system_prompt, re.IGNORECASE)
     )
     if has_format and has_sections:
-        report.passed.append(SINS[4])
+        report.passed.append(PITFALLS[4])
     elif has_format:
         report.violations.append(SinViolation(
-            sin=SINS[4],
+            sin=PITFALLS[4],
             evidence="Output format is mentioned but sections are not named explicitly.",
             severity="warning",
             suggestion=(
@@ -238,7 +238,7 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
         ))
     else:
         report.violations.append(SinViolation(
-            sin=SINS[4],
+            sin=PITFALLS[4],
             evidence="No output format specification found.",
             severity="error",
             suggestion=(
@@ -247,11 +247,11 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             ),
         ))
 
-    # Sin 6: Bloated Prompt
+    # Pitfall 6: Bloated Prompt
     tokens = report.token_estimate
     if tokens > 1500:
         report.violations.append(SinViolation(
-            sin=SINS[5],
+            sin=PITFALLS[5],
             evidence=(
                 f"Prompt is approximately {tokens} tokens. "
                 "Prompts over 1,500 tokens risk conflicting instructions and wasted context."
@@ -264,7 +264,7 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
         ))
     elif tokens > 800:
         report.violations.append(SinViolation(
-            sin=SINS[5],
+            sin=PITFALLS[5],
             evidence=(
                 f"Prompt is approximately {tokens} tokens. "
                 "Consider tightening — each extra instruction can create precedence conflicts."
@@ -273,7 +273,7 @@ def validate_prompt(system_prompt: str) -> ValidationReport:
             suggestion="Aim for under 800 tokens. Remove decorative or repetitive language.",
         ))
     else:
-        report.passed.append(SINS[5])
+        report.passed.append(PITFALLS[5])
 
     return report
 
