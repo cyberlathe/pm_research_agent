@@ -8,7 +8,7 @@ A complete implementation of every concept from *The Agentic Systems Playbook �
 |---|---|
 | Autonomy Ladder | `agents/autonomy.py` — 5-level ladder with blast radius + reversibility assessment |
 | System Prompt Design | `agents/system_prompt.py` — 6-component prompt builder (Identity, Context, Process, Rules, Guardrails, Output) |
-| Six Prompt Sins | `agents/prompt_validator.py` — automated prompt quality checker |
+| Six Prompt Pitfalls | `agents/prompt_validator.py` — automated prompt quality checker |
 | Orchestration Patterns | `orchestration/` — Sequential, Parallel, Hierarchical, Event-driven |
 | Human-in-the-Loop | `hitl/` — 4 HITL trigger types with review queue |
 | PM Research Agent | `agents/pm_research_agent.py` — full 6-phase workflow |
@@ -44,7 +44,7 @@ python examples/run_pm_research_agent.py
 python examples/run_design_framework.py
 ```
 
-### Validate a system prompt against the six sins
+### Validate a system prompt against the six pitfalls
 ```bash
 python examples/run_prompt_validator.py
 ```
@@ -68,7 +68,7 @@ pm_research_agent/
 ├── agents/
 │   ├── autonomy.py            # 5-level autonomy ladder + assessor
 │   ├── system_prompt.py       # 6-component prompt builder
-│   ├── prompt_validator.py    # Six-sins checker
+│   ├── prompt_validator.py    # Six-pitfalls checker
 │   ├── design_framework.py    # 5 pre-build design questions
 │   └── pm_research_agent.py   # Full PM Research Agent
 ├── tools/
