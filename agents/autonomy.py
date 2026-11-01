@@ -173,7 +173,7 @@ def assess_autonomy_level(
             "Add HITL gates before any irreversible action."
         )
         notes.append(
-            "Once HITL gates are validated over 10+ runs, consider promoting to Level 4."
+            "Consider promoting to level 4 once HITL gates are validated across multiple runs and required risk-based thresholds, adversarial test cases runs approval quality are satisfied."
         )
 
     # Stay conversational if blast radius is severe
